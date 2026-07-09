@@ -24,10 +24,23 @@ export async function login(page: Page, role: keyof typeof ACCOUNTS) {
   const { email, password } = ACCOUNTS[role]
   await page.goto('/login')
   await page.waitForLoadState('networkidle')
-  await page.fill('input[type="email"]', email)
-  await page.fill('input[type="password"]', password)
+
+  // 자동완성 오버라이드 방지: 클릭 후 전체 선택 → 직접 타이핑
+  const emailInput = page.locator('input[type="email"]')
+  await emailInput.click({ clickCount: 3 })
+  await emailInput.pressSequentially(email, { delay: 30 })
+
+  const passwordInput = page.locator('input[type="password"]')
+  await passwordInput.click({ clickCount: 3 })
+  await passwordInput.pressSequentially(password, { delay: 30 })
+
   await page.click('button:has-text("로그인")')
-  await page.waitForLoadState('networkidle')
-  await page.waitForTimeout(2000)
-  return !page.url().includes('/login')
+
+  // URL이 /login에서 벗어날 때까지 명시적으로 대기 (타이밍 버그 방지)
+  try {
+    await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 10_000 })
+    return true
+  } catch {
+    return false
+  }
 }
