@@ -160,3 +160,4 @@ vite.config.ts.timestamp-*
 .superpowers
 .claude/
 .vercel
+playwright-report/
