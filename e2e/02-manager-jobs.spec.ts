@@ -33,7 +33,7 @@ test('M-09: 소장 내 일감 탭 필터 렌더링', async ({ page }) => {
 test('M-05a: 일감 등록 폼 페이지 로드', async ({ page }) => {
   await page.goto('/jobs/new')
   await page.waitForLoadState('networkidle')
-  await expect(page.locator('text=일감 등록')).toBeVisible()
+  await expect(page.locator('h1:has-text("일감 등록")')).toBeVisible()
 })
 
 test('M-05b~j: 일감 등록 폼 전체 입력 + 등록', async ({ page }) => {

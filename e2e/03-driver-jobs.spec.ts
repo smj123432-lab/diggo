@@ -31,10 +31,12 @@ test('D-06: 없는 지역 검색 시 EmptyState 표시', async ({ page }) => {
   const searchInput = page.locator('input[placeholder*="지역"]')
   if (await searchInput.isVisible()) {
     await searchInput.fill('없는지역XYZ')
-    await page.waitForTimeout(1200)
+    await page.keyboard.press('Enter')
+    await page.waitForTimeout(1500)
     const bodyText = await page.locator('body').innerText()
     expect(bodyText).toMatch(/없습니다|등록된 일감|일감이 없/)
     await searchInput.clear()
+    await page.keyboard.press('Enter')
   }
 })
 

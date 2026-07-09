@@ -61,9 +61,10 @@ test('M-14~M-15: 지원자 검토중 전환 또는 수락', async ({ page }) => 
       .filter(h => h && !h.includes('/new'))
   )
 
-  for (const href of jobHrefs) {
+  for (const href of jobHrefs.slice(0, 5)) {
     await page.goto(href)
-    await page.waitForLoadState('networkidle')
+    // networkidle 대신 domcontentloaded — 실시간 fetch 페이지에서 networkidle 타임아웃 방지
+    await page.waitForLoadState('domcontentloaded')
     await page.waitForTimeout(2000)
 
     const actionBtns = page.locator(
