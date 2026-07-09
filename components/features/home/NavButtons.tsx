@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useAuthStore } from '@/store/auth'
 import { useNotificationStore } from '@/store/notifications'
 import { createClient } from '@/lib/supabase/client'
@@ -11,7 +10,6 @@ import { createClient } from '@/lib/supabase/client'
 export function NavButtons() {
   const { user, role, isLoading } = useAuthStore()
   const unreadCount = useNotificationStore((s) => s.unreadCount)
-  const router = useRouter()
   const [menuOpen, setMenuOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
@@ -19,8 +17,9 @@ export function NavButtons() {
     setMenuOpen(false)
     const supabase = createClient()
     await supabase.auth.signOut()
-    router.push('/')
-    router.refresh()
+    // router.push + router.refresh 조합은 protected path에서 로그아웃 시
+    // refresh가 이전 URL을 재요청해 /login으로 redirect되는 타이밍 버그 발생
+    window.location.replace('/')
   }
 
   const close = () => setMenuOpen(false)

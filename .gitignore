@@ -158,4 +158,4 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
 .superpowers
-.claude/
+.claude/playwright-report/
