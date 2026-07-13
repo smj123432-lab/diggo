@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react"
 import { useInView } from "framer-motion";
 
 interface CountUpProps {
@@ -11,15 +11,14 @@ interface CountUpProps {
 }
 
 function CountUp({ to, decimals = 0, suffix = "", duration = 1.8 }: CountUpProps) {
-  const [count, setCount] = useState(to); // SSR/초기 렌더에서 최종값 표시 — 플리커 방지
-  const [animated, setAnimated] = useState(false);
+  const [count, setCount] = useState(0);
+  const animatedRef = useRef(false);
   const ref = useRef<HTMLSpanElement>(null);
   const isInView = useInView(ref, { once: true });
 
   useEffect(() => {
-    if (!isInView || animated) return;
-    setAnimated(true);
-    setCount(0); // 뷰포트 진입 시점에 0으로 리셋 후 애니메이션 시작
+    if (!isInView || animatedRef.current) return;
+    animatedRef.current = true;
 
     const totalSteps = 60;
     const stepTime = (duration * 1000) / totalSteps;
@@ -39,7 +38,7 @@ function CountUp({ to, decimals = 0, suffix = "", duration = 1.8 }: CountUpProps
     }, stepTime);
 
     return () => clearInterval(timer);
-  }, [isInView, animated, to, duration, decimals]);
+  }, [isInView, to, duration, decimals]);
 
   const formatted =
     decimals > 0
