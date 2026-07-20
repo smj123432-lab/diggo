@@ -31,11 +31,13 @@ async function deleteExpense(id: string) {
   if (!res.ok) throw new Error('지출 삭제에 실패했습니다.')
 }
 
-export function useLedger(year: number, month: number) {
+export function useLedger(year: number, month: number, initialData?: LedgerMonthData) {
   return useQuery({
     queryKey: ['ledger', year, month],
     queryFn: () => fetchLedgerMonthly(year, month),
-    staleTime: 0,
+    staleTime: 5 * 60 * 1000, // 5분 캐시 — 탭 전환 시 불필요한 재요청 방지
+    initialData,
+    initialDataUpdatedAt: initialData ? Date.now() : undefined,
   })
 }
 

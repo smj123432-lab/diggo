@@ -258,18 +258,18 @@ Supabase 인증 구독(`useAuth`)은 앱 전체에서 한 번만 호출해야 �
 `onAuthStateChange`가 로컬 세션을 즉시 확인하므로, 프로필 fetch 완료를 기다리지 않고 세션 확인 직후 `setIsLoading(false)` 호출.
 프로필(role)은 백그라운드에서 별도 fetch해 store에 업데이트한다.
 
-### Supabase 테이블 INSERT/UPDATE 권한 없음 — 42501
+### Supabase 테이블 권한 없음 — 42501
 
-**증상**: `POST /api/jobs` → 500, 서버 로그에 `permission denied for table jobs (code: 42501)`
+**증상**: API 호출 시 500, 서버 로그에 `permission denied for table [테이블명] (code: 42501)`
 
-**원인**: SQL로 직접 생성한 테이블은 `authenticated` 롤에 INSERT/UPDATE 권한이 자동 부여되지 않음. SELECT와 마찬가지로 수동 grant 필요.
+**원인**: SQL로 직접 생성한 테이블은 `authenticated` 롤에 모든 권한이 자동 부여되지 않음. SELECT / INSERT / UPDATE / DELETE 각각 수동 grant 필요.
 
 **해결**: Supabase SQL Editor에서 실행
 ```sql
-GRANT INSERT, SELECT, UPDATE ON public.jobs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.jobs TO authenticated;
 ```
 
-> SQL로 생성한 테이블은 작업에 필요한 모든 권한(SELECT / INSERT / UPDATE / DELETE)을 롤별로 명시적으로 부여해야 한다.
+> SQL로 생성한 테이블은 작업에 필요한 모든 권한(SELECT / INSERT / UPDATE / DELETE)을 롤별로 명시적으로 부여해야 한다. 추가할 때마다 빠진 권한이 없는지 확인할 것.
 
 ### 카카오 로컬 API 403 — OPEN_MAP_AND_LOCAL 미활성화
 

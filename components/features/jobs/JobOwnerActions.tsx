@@ -4,6 +4,7 @@
 // open/closed: 수정+삭제 / in_progress: 작업완료 처리 / completed: 지급완료 확인 / settled: 리뷰 작성
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import { toast } from 'sonner'
 import type { JobStatus } from '@/types'
@@ -18,6 +19,7 @@ interface Props {
 
 export function JobOwnerActions({ jobId, effectiveStatus, payDueDate }: Props) {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const current = effectiveStatus
   const [isLoading, setIsLoading] = useState(false)
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
@@ -48,6 +50,8 @@ export function JobOwnerActions({ jobId, effectiveStatus, payDueDate }: Props) {
     try {
       const res = await fetch(`/api/jobs/${jobId}`, { method: 'DELETE' })
       if (!res.ok) throw new Error((await res.json()).error ?? '삭제 실패')
+      // 목록 캐시 무효화 → /jobs 진입 시 즉시 refetch
+      queryClient.invalidateQueries({ queryKey: ['jobs'] })
       toast.success('일감이 삭제되었습니다.')
       router.push('/jobs')
     } catch (e) {

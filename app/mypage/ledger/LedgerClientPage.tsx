@@ -6,6 +6,12 @@ import dynamic from 'next/dynamic'
 import { toast } from 'sonner'
 import type { UserRole, LedgerMonthData, LedgerFilterTab } from '@/types'
 import { useLedger, useDeleteExpense } from '@/hooks/useLedger'
+
+interface InitialProps {
+  initialData?: LedgerMonthData
+  initialYear?: number
+  initialMonth?: number
+}
 import { MonthPicker } from '@/components/features/ledger/MonthPicker'
 import { AppNav } from '@/components/features/home/AppNav'
 
@@ -17,7 +23,7 @@ const LedgerDayPanel = dynamic(() => import('@/components/features/ledger/Ledger
 const LedgerMonthSummary = dynamic(() => import('@/components/features/ledger/LedgerMonthSummary').then(m => ({ default: m.LedgerMonthSummary })))
 const AddExpenseModal = dynamic(() => import('@/components/features/ledger/AddExpenseModal').then(m => ({ default: m.AddExpenseModal })))
 
-interface Props {
+interface Props extends InitialProps {
   role: UserRole
 }
 
@@ -45,11 +51,11 @@ const EMPTY_MONTH_DATA: LedgerMonthData = {
   totalManualExpense: 0,
 }
 
-export function LedgerClientPage({ role }: Props) {
+export function LedgerClientPage({ role, initialData, initialYear, initialMonth }: Props) {
   const now = new Date()
   const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-  const [year, setYear] = useState(now.getFullYear())
-  const [month, setMonth] = useState(now.getMonth() + 1)
+  const [year, setYear] = useState(initialYear ?? now.getFullYear())
+  const [month, setMonth] = useState(initialMonth ?? now.getMonth() + 1)
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
   const [showAddModal, setShowAddModal] = useState(false)
   const [filterTab, setFilterTab] = useState<LedgerFilterTab>('all')
@@ -58,7 +64,9 @@ export function LedgerClientPage({ role }: Props) {
   const [pickerYear, setPickerYear] = useState(now.getFullYear())
   const dateButtonRef = useRef<HTMLButtonElement>(null)
 
-  const { data: monthData, isLoading, refetch } = useLedger(year, month)
+  // SSR에서 prefetch한 현재 월 데이터를 initialData로 주입 — 초기 클라이언트 API 호출 없음
+  const ssrInitialData = (year === initialYear && month === initialMonth) ? initialData : undefined
+  const { data: monthData, isLoading, refetch } = useLedger(year, month, ssrInitialData)
   const deleteMutation = useDeleteExpense(year, month)
 
   const displayData: LedgerMonthData = monthData ?? { ...EMPTY_MONTH_DATA, year, month }
