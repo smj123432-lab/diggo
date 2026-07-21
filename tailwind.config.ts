@@ -12,6 +12,9 @@ const config: Config = {
         sans: ['var(--font-sans)', 'sans-serif'],
         mono: ['var(--font-mono)', 'monospace'],
       },
+      animation: {
+        'fade-in-up': 'fadeInUp 0.7s ease-out both',
+      },
       colors: {
         primary: '#F59E0B',
         'primary-dark': '#D97706',

@@ -17,6 +17,18 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* 히어로 섹션 fade-in-up — JS 없이 CSS로 즉시 실행 (framer-motion 대체, LCP 최적화) */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* 스크롤바 숨김 유틸리티 */
 .no-scrollbar {
   scrollbar-width: none;
